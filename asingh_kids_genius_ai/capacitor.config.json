@@ -1,12 +1,7 @@
+
 {
   "appId": "com.asingh.kidsgeniusai",
   "appName": "Asingh Kids Genius AI",
-  "webDir": ".",
-  "bundledWebRuntime": false,
-  "plugins": {
-    "TextToSpeech": {
-      "language": "hi-IN",
-      "rate": 0.9
-    }
-  }
+  "webDir": "dist",
+  "bundledWebRuntime": false
 }
