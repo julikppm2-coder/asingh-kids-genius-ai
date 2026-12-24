@@ -1,12 +1,7 @@
-
 name: Build Asingh Kids Genius AI APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "asingh_kids_genius_ai/**"
-      - ".github/workflows/build-apk.yml"
 
 jobs:
   build:
@@ -18,15 +13,12 @@ jobs:
 
       - name: Locate package
         run: |
-          echo "Repository root:"
+          echo "Repository files:"
           pwd
           ls -la
-          find . -maxdepth 5 -name package.json -print
+          find . -name package.json -print
           APP_DIR="./asingh_kids_genius_ai"
-          if [ ! -f "$APP_DIR/package.json" ]; then
-            echo "Expected package.json missing"
-            exit 1
-          fi
+          test -f "$APP_DIR/package.json"
           echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
 
       - name: Setup Node
@@ -41,30 +33,27 @@ jobs:
           java-version: 21
 
       - name: Install dependencies
-        run: |
-          pwd
-          ls -la
-          npm install
         working-directory: ./asingh_kids_genius_ai
+        run: npm install
 
       - name: Build web app
-        run: npm run build
         working-directory: ./asingh_kids_genius_ai
+        run: npm run build
 
       - name: Add Android
-        run: npx cap add android
         working-directory: ./asingh_kids_genius_ai
+        run: npx cap add android
 
       - name: Sync Android
-        run: npx cap sync android
         working-directory: ./asingh_kids_genius_ai
+        run: npx cap sync android
 
       - name: Build APK
+        working-directory: ./asingh_kids_genius_ai
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-        working-directory: ./asingh_kids_genius_ai
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
