@@ -13,24 +13,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find app folder
-        shell: bash
+      - name: Locate package
         run: |
-          echo "Checking repository folders"
-          find . -maxdepth 4 -name package.json -print
-
-          APP_DIR="$(find . -type f -name package.json -not -path './.git/*' -print -quit | xargs dirname)"
-
-          if [ -z "$APP_DIR" ]; then
-            echo "ERROR: package.json not found"
+          echo "Repository root:"
+          pwd
+          ls -la
+          find . -maxdepth 5 -name package.json -print
+          APP_DIR="./asingh_kids_genius_ai"
+          if [ ! -f "$APP_DIR/package.json" ]; then
+            echo "Expected package.json missing"
             exit 1
           fi
-
-          echo "APP_DIR=${APP_DIR#./}" >> "$GITHUB_ENV"
-          echo "Found: $APP_DIR"
+          echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -44,30 +41,33 @@ jobs:
           java-version: 21
 
       - name: Install dependencies
-        run: npm install
-        working-directory: ${{ env.APP_DIR }}
+        run: |
+          pwd
+          ls -la
+          npm install
+        working-directory: ./asingh_kids_genius_ai
 
       - name: Build web app
         run: npm run build
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: ./asingh_kids_genius_ai
 
       - name: Add Android
         run: npx cap add android
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: ./asingh_kids_genius_ai
 
       - name: Sync Android
         run: npx cap sync android
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: ./asingh_kids_genius_ai
 
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: ./asingh_kids_genius_ai
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Asingh-Kids-Genius-AI-APK
-          path: ${{ env.APP_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
+          path: asingh_kids_genius_ai/android/app/build/outputs/apk/debug/app-debug.apk
